@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Reloj de las Sombras - Libro Podcast Interactivo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: #0b0f19;
+        }
+        .retro-title {
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.5), 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+        .digital-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .glow-red {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+        }
+        .glow-amber {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.6);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+        /* Animations */
+        @keyframes thunderFlash {
+            0% { background-color: #0b0f19; }
+            5% { background-color: #f8fafc; }
+            10% { background-color: #0b0f19; }
+            15% { background-color: #f8fafc; }
+            100% { background-color: #0b0f19; }
+        }
+        .thunder-active {
+            animation: thunderFlash 0.8s ease-out;
+        }
+        @keyframes alarmPulse {
+            0%, 100% { background-color: rgba(239, 68, 68, 0); }
+            50% { background-color: rgba(239, 68, 68, 0.25); }
+        }
+        .alarm-active {
+            animation: alarmPulse 1s infinite;
+        }
+        @keyframes electricSpark {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; transform: scale(1.1) rotate(5deg); }
+        }
+        .electric-active {
+            animation: electricSpark 0.15s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden transition-colors duration-300">
+
+    <!-- Efectos ambientales de pantalla completa -->
+    <div id="ambient-overlay" class="pointer-events-none fixed inset-0 z-50 transition-colors duration-300"></div>
+
+    <!-- Header / Panel de Control Superior -->
+    <header class="border-b border-blue-900/50 bg-slate-950/80 backdrop-blur px-4 py-3 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-600/20 border border-blue-500 flex items-center justify-center text-blue-400 glow-blue animate-pulse">
+                    <i class="fa-solid fa-microphone-lines text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold retro-title tracking-wider text-blue-400">PODCAST INTERACTIVO</h1>
+                    <p class="text-xs text-slate-400 uppercase tracking-widest">Misión: El Reloj de las Sombras</p>
+                </div>
+            </div>
+            
+            <!-- Estado global / Inventario -->
+            <div class="flex items-center gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 flex items-center gap-2">
+                    <span class="text-xs text-slate-400 uppercase font-semibold">Pistas:</span>
+                    <div class="flex gap-2" id="clues-inventory">
+                        <div id="inv-clue-star" class="w-7 h-7 rounded border border-slate-700 bg-slate-950 flex items-center justify-center opacity-35 transition-all duration-500" title="Llavero de Estrella">
+                            <i class="fa-solid fa-star text-amber-400 text-xs"></i>
+                        </div>
+                        <div id="inv-clue-card" class="w-7 h-7 rounded border border-slate-700 bg-slate-950 flex items-center justify-center opacity-35 transition-all duration-500" title="Tarjeta Metálica">
+                            <span class="text-[10px] font-bold text-teal-400">47</span>
+                        </div>
+                        <div id="inv-clue-symbol" class="w-7 h-7 rounded border border-slate-700 bg-slate-950 flex items-center justify-center opacity-35 transition-all duration-500" title="Símbolo Rojo">
+                            <i class="fa-solid fa-triangle-exclamation text-red-500 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Toggle de Voz -->
+                <button id="toggle-voice-btn" class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/50 rounded-lg text-xs flex items-center gap-1.5 transition-all" onclick="toggleVoice()">
+                    <i id="voice-icon" class="fa-solid fa-volume-high text-indigo-400"></i>
+                    <span id="voice-status">Voz Activada</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Área Principal de la Aventura -->
+    <main class="flex-grow max-w-5xl w-full mx-auto p-4 md:py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Panel Izquierdo: Visualizador de Personajes / Estados -->
+        <div class="lg:col-span-1 flex flex-col gap-4">
+            <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 flex-grow flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-semibold uppercase text-slate-400 tracking-wider mb-3 flex items-center justify-between">
+                        <span>Equipo de Misión</span>
+                        <span class="text-emerald-500 flex items-center gap-1 text-[11px]"><span class="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></span> ONLINE</span>
+                    </h3>
+                    
+                    <div class="space-y-3">
+                        <!-- Optimus Prime Card -->
+                        <div id="card-optimus" class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3 transition-all">
+                            <div class="w-12 h-12 rounded-lg bg-red-950/40 border border-red-900 flex items-center justify-center text-red-500 text-lg">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-200">Optimus Prime</h4>
+                                <p class="text-xs text-red-400 font-semibold uppercase tracking-wider">Líder Autobot</p>
+                            </div>
+                        </div>
+
+                        <!-- Marty McFly Card -->
+                        <div id="card-marty" class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3 transition-all">
+                            <div class="w-12 h-12 rounded-lg bg-amber-950/40 border border-amber-900 flex items-center justify-center text-amber-500 text-lg">
+                                <i class="fa-solid fa-user-ninja"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-200">Marty McFly</h4>
+                                <p class="text-xs text-amber-400 font-semibold uppercase tracking-wider">Viajero del Tiempo</p>
+                            </div>
+                        </div>
+
+                        <!-- Herbie Card -->
+                        <div id="card-herbie" class="p-3 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3 transition-all">
+                            <div class="w-12 h-12 rounded-lg bg-blue-950/40 border border-blue-900 flex items-center justify-center text-blue-400 text-lg">
+                                <i class="fa-solid fa-car"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-200">Herbie</h4>
+                                <p class="text-xs text-blue-400 font-semibold uppercase tracking-wider">Auto con Alma</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado del Reloj -->
+                <div class="mt-6 p-4 rounded-xl border border-slate-800 bg-slate-900/20 text-center relative overflow-hidden">
+                    <div class="absolute -right-6 -bottom-6 text-slate-800/10 text-7xl font-bold">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold mb-1">Reloj de las Sombras</p>
+                    <div id="clock-status-badge" class="inline-flex items-center gap-2 px-3 py-1 bg-red-500/10 border border-red-500/30 text-red-400 rounded-full text-xs font-bold uppercase tracking-wider animate-pulse">
+                        <i class="fa-solid fa-triangle-exclamation"></i> DESAPARECIDO
+                    </div>
+                    <div id="clock-found-badge" class="hidden inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 rounded-full text-xs font-bold uppercase tracking-wider glow-blue">
+                        <i class="fa-solid fa-circle-check"></i> ¡RECUPERADO!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Centro/Derecha: El Podcast / Diálogos e Interacción -->
+        <div class="lg:col-span-2 flex flex-col gap-4">
+            
+            <!-- Visor de Línea de Tiempo del Transcriptor / Podcast -->
+            <div class="bg-slate-950/80 border border-slate-800/80 rounded-2xl p-6 flex-grow flex flex-col justify-between min-h-[400px]">
+                
+                <!-- Diálogos -->
+                <div class="flex-grow overflow-y-auto pr-2 max-h-[420px] space-y-4" id="podcast-transcript">
+                    <!-- Los diálogos se irán agregando aquí en tiempo real -->
+                    <div id="welcome-message" class="text-center py-8">
+                        <div class="w-16 h-16 rounded-full bg-blue-600/10 border border-blue-500/30 flex items-center justify-center mx-auto mb-4 text-blue-400 text-2xl animate-bounce">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-200 mb-2">¿Preparado para la Misión?</h2>
+                        <p class="text-slate-400 text-sm max-w-sm mx-auto mb-6">Ayuda a Optimus, Marty y Herbie a recuperar el legendario Reloj de las Sombras tomando las decisiones correctas.</p>
+                        <button onclick="startPodcast()" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl tracking-wider uppercase transition-all glow-blue transform hover:scale-105">
+                            Comenzar Episodio
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Zona de Decisión Interactiva (Oculta al principio) -->
+                <div id="decision-panel" class="hidden mt-6 pt-6 border-t border-slate-800/80 transform translate-y-4 opacity-0 transition-all duration-500">
+                    <div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-4 glow-amber">
+                        <h3 class="text-amber-400 font-bold tracking-widest text-sm uppercase mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question animate-bounce"></i> <span id="decision-title">PREGUNTA DE DECISIÓN</span>
+                        </h3>
+                        <p id="decision-prompt" class="text-slate-200 text-base font-semibold mb-4">¿Qué acción debería tomar el equipo?</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="decision-options">
+                            <!-- Los botones de opciones se renderizan dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado del Reproductor / Controles Inferiores -->
+                <div id="player-hud" class="hidden mt-6 pt-4 border-t border-slate-900 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <!-- Play/Pause Indicator -->
+                        <div id="status-indicator" class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-blue-400">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                            </span>
+                            <span id="status-text" class="digital-font uppercase tracking-wider">Reproduciendo...</span>
+                        </div>
+                        <span class="text-slate-500 text-sm digital-font" id="story-progress">0%</span>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <!-- Botón Pausar/Reanudar general -->
+                        <button id="play-pause-btn" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-300 transition-all text-sm" onclick="togglePlayPause()" title="Pausar / Reanudar">
+                            <i id="play-pause-icon" class="fa-solid fa-pause"></i>
+                        </button>
+                        <!-- Botón Reiniciar -->
+                        <button class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-lg text-slate-400 transition-all text-sm" onclick="restartStory()" title="Reiniciar aventura">
+                            <i class="fa-solid fa-arrow-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Alertas Personalizado -->
+    <div id="custom-alert-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-950 border-2 border-red-500/50 rounded-2xl p-6 max-w-sm w-full glow-red text-center transform scale-95 transition-all">
+            <div class="w-16 h-16 rounded-full bg-red-500/15 border border-red-500/30 flex items-center justify-center mx-auto mb-4 text-red-500 text-3xl">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+            <h3 class="text-xl font-bold text-red-400 mb-2">¡Esa no es la respuesta!</h3>
+            <p id="alert-message" class="text-slate-300 text-sm mb-6">Recuerda las pistas que encontraste en la aventura para poder avanzar.</p>
+            <button onclick="closeAlert()" class="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-bold rounded-xl uppercase tracking-wider transition-all">
+                Intentar de nuevo
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Victoria Final -->
+    <div id="victory-modal" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-4">
+        <div class="bg-slate-950 border-2 border-emerald-500 rounded-3xl p-8 max-w-md w-full glow-blue text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-emerald-500/5 pointer-events-none"></div>
+            <div class="w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500 flex items-center justify-center mx-auto mb-6 text-emerald-400 text-4xl animate-bounce">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="text-3xl font-extrabold text-emerald-400 retro-title mb-2">¡MISIÓN CUMPLIDA!</h2>
+            <p class="text-slate-400 text-xs uppercase tracking-widest mb-6">El Reloj de las Sombras está a salvo</p>
+            <p class="text-slate-200 text-base mb-6">
+                Gracias a tu asombrosa memoria y capacidad de decisión, Optimus Prime, Marty McFly y Herbie recuperaron el artefacto temporal. ¡Has demostrado ser un detective legendario!
+            </p>
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 mb-6">
+                <p class="text-xs text-slate-400 uppercase tracking-widest mb-2 font-bold">Resumen de tu Aventura</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-500">Pistas</span>
+                        <span class="text-slate-200 font-bold">3 / 3</span>
+                    </div>
+                    <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-500">Decisiones</span>
+                        <span class="text-slate-200 font-bold">3 Correctas</span>
+                    </div>
+                    <div class="bg-slate-950 p-2 rounded border border-slate-800">
+                        <span class="block text-[10px] text-slate-500">Nivel</span>
+                        <span class="text-emerald-400 font-bold">Detective Oro</span>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="restartStory(); closeVictoryModal();" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl uppercase tracking-wider transition-all glow-blue">
+                Jugar otra vez
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer / Panel de Control Inferior -->
+    <footer class="border-t border-slate-900 bg-slate-950 px-4 py-3 text-center text-xs text-slate-500">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+            <p>© 2026 Misión Temporal: Libro Podcast Interactivo - Creado para Detectives Aventureros.</p>
+            <div class="flex gap-4">
+                <span class="hover:text-slate-300 transition-colors"><i class="fa-solid fa-shield-halved"></i> Seguridad Temporal</span>
+                <span class="hover:text-slate-300 transition-colors"><i class="fa-solid fa-volume-low"></i> Ajustes de Sintetizador</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA DEL AUDIOLIBRO / PODCAST -->
+    <script>
+        // CONFIGURACIÓN DE LA HISTORIA Y PERSONAJES
+        const CHARACTERS = {
+            NARRADOR: { name: 'Narrador', color: 'text-blue-400', bg: 'bg-blue-950/20', border: 'border-blue-800/30', voicePitch: 1.0, voiceRate: 1.0 },
+            OPTIMUS: { name: '🤖 Optimus Prime', color: 'text-red-500', bg: 'bg-red-950/20', border: 'border-red-900/30', voicePitch: 0.8, voiceRate: 0.9, cardId: 'card-optimus' },
+            MARTY: { name: '🚗 Marty McFly', color: 'text-amber-500', bg: 'bg-amber-950/20', border: 'border-amber-900/30', voicePitch: 1.1, voiceRate: 1.05, cardId: 'card-marty' },
+            HERBIE: { name: '🚗 Herbie', color: 'text-cyan-400', bg: 'bg-cyan-950/20', border: 'border-cyan-900/30', voicePitch: 1.2, voiceRate: 1.1, cardId: 'card-herbie' },
+            VILLANO: { name: '😈 Voz misteriosa', color: 'text-purple-500', bg: 'bg-purple-950/20', border: 'border-purple-900/30', voicePitch: 0.8, voiceRate: 0.95 }
+        };
+
+        // Estructura lineal controlada por decisiones e interactividad
+        const STORY_STEPS = [
+            // PARTE 1: INTRODUCCIÓN Y PISTAS
+            { type: 'sfx', sound: 'suspense', label: '🎵 [Música de suspenso]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Bienvenidos, detectives. Hoy ustedes formarán parte de una misión muy importante junto a Optimus Prime, Marty McFly y Herbie.' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'But atención. Durante esta aventura encontrarán pistas. Algunas parecerán insignificantes, pero más adelante podrían ayudar a resolver el misterio.' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Cada vez que escuchen la palabra "DECISIÓN", deberán elegir la respuesta que crean correcta.' },
+            { type: 'sfx', sound: 'thunder', label: '🌩️ [Trueno]' },
+            { type: 'sfx', sound: 'alarm', label: '🚨 [Alarma]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Una alarma rompe el silencio del Museo de Autos Clásicos. El legendario Reloj de las Sombras ha desaparecido.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'No podemos permitir que caiga en manos equivocadas.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: 'Si ese reloj puede controlar el tiempo, debemos recuperarlo cuanto antes.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Estoy listo para ayudar. Ningún misterio es demasiado grande para nosotros.' },
+            
+            // PRIMERA DECISIÓN
+            {
+                type: 'decision',
+                id: 'decision_1',
+                title: '❓ DECISIÓN 1',
+                prompt: '¿Dónde investigamos primero?',
+                options: [
+                    { text: 'A) Las cámaras de seguridad.', nextText: 'Decidieron revisar las cámaras de seguridad...' },
+                    { text: 'B) El estacionamiento.', nextText: 'Decidieron revisar el estacionamiento del museo...' },
+                    { text: 'C) La sala donde estaba el reloj.', nextText: 'Decidieron ir directo a la sala donde estaba el reloj...' }
+                ]
+            },
+
+            // DESCUBRIMIENTO DE PISTAS (Siguiente de decisión 1)
+            { type: 'sfx', sound: 'suspense', label: '⏸️ [Pausa para pensar]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Excelente decisión. Después de investigar en ese lugar, el equipo descubre tres pistas sumamente importantes.' },
+            
+            // Revelar e interactuar con pistas en el inventario
+            { type: 'clue', id: 'star', name: 'Llavero de Estrella', elementId: 'inv-clue-star', speechText: 'Primero, un llavero con forma de estrella.' },
+            { type: 'clue', id: 'card', name: 'Tarjeta metálica 47', elementId: 'inv-clue-card', speechText: 'Segundo, una tarjeta metálica con el número 47.' },
+            { type: 'clue', id: 'symbol', name: 'Símbolo rojo', elementId: 'inv-clue-symbol', speechText: 'Y por último, un extraño símbolo rojo pintado cerca de la escena.' },
+
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Detectives, recuerden bien estas pistas. Serán la clave de la misión.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: 'Tengo el presentimiento de que las necesitaremos más adelante. ¡Grabénselas en la cabeza!' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Yo no las olvidaría por nada del mundo.' },
+            
+            // PARTE 2: LOS TÚNELES
+            { type: 'sfx', sound: 'suspense', label: '🎵 [Música de investigación]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Siguiendo nuevas evidencias, el equipo llega a los túneles subterráneos del museo.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Esperen... detecto algo muy extraño cerca de esta pared de ladrillos.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: '¿Qué encontraste, amigo Herbie?' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Hay un mecanismo metálico oculto justo detrás de ella.' },
+
+            // SEGUNDA DECISIÓN
+            {
+                type: 'decision',
+                id: 'decision_2',
+                title: '❓ DECISIÓN 2',
+                prompt: '¿Qué debería hacer el equipo con la pared?',
+                options: [
+                    { text: 'A) Revisar la pared.', nextText: 'Decidieron revisar cuidadosamente la pared.' },
+                    { text: 'B) Seguir avanzando.', nextText: 'Decidieron ignorar la pared y seguir avanzando, pero un callejón sin salida los obligó a regresar a examinarla.' },
+                    { text: 'C) Buscar más pistas alrededor.', nextText: 'Decidieron buscar alrededor, no encontraron nada más, así que regresaron a la pared.' }
+                ]
+            },
+
+            { type: 'sfx', sound: 'door-open', label: '💥 [Puerta de piedra abriéndose]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Gracias a su ayuda, el equipo acciona un resorte y descubre una entrada secreta que conduce a un laboratorio oculto.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: 'Este lugar parece abandonado desde hace años... Está lleno de polvo.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Esperen... esta consola central necesita una llave especial con una ranura extraña.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Detectives, es hora de recordar las pistas del inicio. ¿Qué objeto encaja aquí?' },
+
+            // PREGUNTA DE MEMORIA 1 (Estrella)
+            {
+                type: 'memory',
+                id: 'memory_1',
+                title: '❓ PREGUNTA DE MEMORIA',
+                prompt: '¿Qué objeto encontramos al inicio?',
+                correctIndex: 1, // B
+                options: [
+                    { text: 'A) Una brújula.' },
+                    { text: 'B) Un llavero con forma de estrella.' },
+                    { text: 'C) Un reloj.' }
+                ]
+            },
+
+            { type: 'sfx', sound: 'mechanism', label: '⭐ [Mecanismo activándose]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: '¡Correcto! Era el llavero con forma de estrella. Herbie lo coloca en la ranura y el sistema cobra vida.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Funcionó! Se ha liberado el pestillo de seguridad.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: '¡La puerta del laboratorio se abrió de par en par!' },
+            { type: 'sfx', sound: 'electric', label: '⚡ [Descarga eléctrica]' },
+            { type: 'speech', char: CHARACTERS.VILLANO, text: '¡No debieron venir hasta aquí, molestos entrometidos!' },
+            { type: 'sfx', sound: 'alarm-fast', label: '🚨 [Alarma de Emergencia]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'De repente, enormes máquinas comienzan a encenderse, bloqueando todas las salidas del laboratorio.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Las puertas de acero se están cerrando! ¡Nos quedaremos atrapados!' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: '¡Tenemos que actuar extremadamente rápido!' },
+
+            // TERCERA DECISIÓN
+            {
+                type: 'decision',
+                id: 'decision_3',
+                title: '❓ DECISIÓN 3',
+                prompt: '¿Qué debe hacer el equipo ahora?',
+                options: [
+                    { text: 'A) Perseguir al villano.', nextText: 'Intentaron perseguirlo pero las máquinas se interpusieron, forzándolos a lidiar con ellas.' },
+                    { text: 'B) Desactivar las máquinas.', nextText: 'Decidieron concentrar sus fuerzas en desactivar las máquinas.' },
+                    { text: 'C) Buscar una salida alternativa.', nextText: 'Buscaron otra salida pero la única vía libre estaba obstruida por los generadores de las máquinas.' }
+                ]
+            },
+
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Gracias a su ayuda rápida, el equipo logra organizarse para continuar la misión.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Yo me encargaré de estas máquinas peligrosas. ¡Cúbranse!' },
+            { type: 'sfx', sound: 'sparks', label: '🔧 [Chispas]' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Una máquina menos.' },
+            { type: 'sfx', sound: 'sparks-big', label: '🔧 [Más chispas eléctricas]' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Listo. Las máquinas enemigas están completamente apagadas.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Buen trabajo, Optimus! Eres el mejor.' },
+            { type: 'sfx', sound: 'footsteps', label: '🏃 [Pasos rápidos a lo lejos]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Sin embargo, el villano aprovecha la distracción y el caos para escapar por un acceso trasero.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: '¡Miren allá! ¡Va corriendo hacia el túnel principal!' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Rápido, no lo perdamos de vista, sigámoslo!' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Durante la veloz persecución por los pasadizos, encuentran varios símbolos extraños pintados en las bifurcaciones de las paredes.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Detectives, necesitamos recordar las pistas para saber qué camino tomar y no perdernos.' },
+
+            // PREGUNTA DE MEMORIA 2 (Símbolo Rojo)
+            {
+                type: 'memory',
+                id: 'memory_2',
+                title: '❓ PREGUNTA DE MEMORIA',
+                prompt: '¿De qué color era el símbolo relacionado con el ladrón?',
+                correctIndex: 2, // C
+                options: [
+                    { text: 'A) Azul.' },
+                    { text: 'B) Verde.' },
+                    { text: 'C) Rojo.' }
+                ]
+            },
+
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: '¡Exacto! El símbolo era rojo.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: '¡Entonces no hay pérdida! ¡Sigamos únicamente las marcas rojas en la pared!' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Tras una larga y cansada persecución, el equipo llega y acorrala al sospechoso frente a una enorme puerta de acero blindada.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Rayos! Está completamente cerrada y tiene un teclado numérico de alta seguridad.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Es el momento final. Necesitamos recordar nuestra última pista grabada en la tarjeta metálica.' },
+
+            // PREGUNTA DE MEMORIA 3 (Número 47)
+            {
+                type: 'memory',
+                id: 'memory_3',
+                title: '❓ PREGUNTA DE MEMORIA',
+                prompt: '¿Cuál era el número impreso en la tarjeta metálica?',
+                correctIndex: 1, // B
+                options: [
+                    { text: 'A) 74.' },
+                    { text: 'B) 47.' },
+                    { text: 'C) 17.' }
+                ]
+            },
+
+            { type: 'sfx', sound: 'unlock', label: '🔓 [Puerta blindada desbloqueándose]' },
+            { type: 'sfx', sound: 'door-open-heavy', label: '💥 [Puerta abriéndose]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: '¡Correcto! El número era 47. Al ingresar el código, los cerrojos giran y la puerta se abre.' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Del otro lado del umbral encuentran un depósito con varias cajas de madera de diferentes tamaños.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: 'El Reloj de las Sombras debe estar escondido en alguna de estas cajas.' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Antes de abrirlas sin pensar, una última prueba para corroborar nuestra investigación.' },
+
+            // PREGUNTA DE MEMORIA FINAL (Cantidad de pistas)
+            {
+                type: 'memory',
+                id: 'memory_final',
+                title: '❓ PREGUNTA DE MEMORIA FINAL',
+                prompt: '¿Cuántas pistas importantes encontramos en total al inicio?',
+                correctIndex: 1, // B
+                options: [
+                    { text: 'A) Dos.' },
+                    { text: 'B) Tres.' },
+                    { text: 'C) Cuatro.' }
+                ]
+            },
+
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: '¡Muy bien contestado! Encontramos exactamente tres pistas claves: el símbolo rojo, el número 47 y el llavero de estrella.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: 'Entonces ya sabemos cuál caja revisar por descarte... ¡Es la que tiene grabadas las tres marcas!' },
+            { type: 'sfx', sound: 'wood-break', label: '💥 [Caja abriéndose]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Dentro, envuelto en terciopelo negro, se encuentra reluciente el legendario Reloj de las Sombras.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: '¡Increíble, lo encontramos sano y salvo!' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Lo logramos! ¡La línea temporal está a salvo!' },
+            { type: 'speech', char: CHARACTERS.VILLANO, text: '¡No puede ser! ¡Mis planes de dominar el tiempo han sido arruinados!' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'El tiempo y el futuro vuelven a estar seguros en su lugar.' },
+
+            // CIERRE Y PREGUNTA DIVERTIDA
+            { type: 'sfx', sound: 'heroic', label: '🎵 [Música heroica de victoria]' },
+            { type: 'speech', char: CHARACTERS.OPTIMUS, text: 'Excelente trabajo, detectives. Su inteligencia ha superado las barreras del tiempo.' },
+            { type: 'speech', char: CHARACTERS.MARTY, text: 'No habríamos podido resolver este embrollo sin la ayuda de nuestros geniales detectives.' },
+            { type: 'speech', char: CHARACTERS.HERBIE, text: '¡Y sobre todo sin su gran memoria de elefante!' },
+            { type: 'sfx', sound: 'applause', label: '👏 [Fuertes aplausos]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Gracias a ustedes, el misterio del museo ha sido completamente resuelto.' },
+            
+            // PREGUNTA FINAL (Divertida, libre elección)
+            {
+                type: 'final_question',
+                id: 'final_question',
+                title: '❓ PREGUNTA FINAL',
+                prompt: '¿Quién fue para ti el personaje más importante de esta gran misión?',
+                options: [
+                    { text: 'A) Optimus Prime.' },
+                    { text: 'B) Marty McFly.' },
+                    { text: 'C) Herbie.' }
+                ]
+            },
+
+            { type: 'sfx', sound: 'credits', label: '🎵 [Música de cierre progresivo]' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: 'Gracias por acompañarnos en esta gran aventura interactiva. Nos vemos muy pronto en el próximo misterio temporal.' },
+            { type: 'speech', char: CHARACTERS.NARRADOR, text: '¡Cambio y fuera, detectives! Investigación terminada.' }
+        ];
+
+        // BANCO DE SONIDOS DIRECTOS PARA LA AVENTURA
+        const AUDIO_FX = {
+            suspense: new Audio("https://actions.google.com/sounds/v1/ambiences/ambient_hum_air_conditioner.ogg"),
+            thunder: new Audio("https://actions.google.com/sounds/v1/weather/thunder_crack.ogg"),
+            alarm: new Audio("https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"),
+            "alarm-fast": new Audio("https://actions.google.com/sounds/v1/alarms/mechanical_clock_ring.ogg"),
+            electric: new Audio("https://actions.google.com/sounds/v1/science_fiction/alien_computer_terminal.ogg"),
+            sparks: new Audio("https://actions.google.com/sounds/v1/foley/crumple_plastic_paper.ogg"),
+            "sparks-big": new Audio("https://actions.google.com/sounds/v1/weapons/single_blaster_shot.ogg"),
+            "door-open": new Audio("https://actions.google.com/sounds/v1/doors/creaky_wood_door.ogg"),
+            mechanism: new Audio("https://actions.google.com/sounds/v1/substances/small_splashes.ogg"),
+            footsteps: new Audio("https://actions.google.com/sounds/v1/foley/running_on_gravel.ogg"),
+            unlock: new Audio("https://actions.google.com/sounds/v1/doors/lock_click.ogg"),
+            "door-open-heavy": new Audio("https://actions.google.com/sounds/v1/doors/large_metal_door_close.ogg"),
+            "wood-break": new Audio("https://actions.google.com/sounds/v1/impacts/wood_panel_impact.ogg"),
+            heroic: new Audio("https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg"), 
+            applause: new Audio("https://actions.google.com/sounds/v1/human/applause_clapping.ogg"),
+            credits: new Audio("https://actions.google.com/sounds/v1/ambiences/outdoor_market_ambience.ogg")
+        };
+
+        // Regular el volumen general para no aturdir
+        Object.values(AUDIO_FX).forEach(audio => audio.volume = 0.4);
+
+        // VARIABLES DE ESTADO DE LA APLICACIÓN
+        let currentStepIndex = 0;
+        let isPlaying = false;
+        let synth = window.speechSynthesis;
+        let currentUtterance = null;
+        let voiceEnabled = true;
+        let speechTimeout = null;
+
+        // Función para inicializar
+        window.onload = function() {
+            // Verificar si el navegador soporta SpeechSynthesis
+            if (!('speechSynthesis' in window)) {
+                document.getElementById('voice-status').innerText = 'No soportado';
+                document.getElementById('toggle-voice-btn').disabled = true;
+                voiceEnabled = false;
+            } else {
+                window.speechSynthesis.getVoices();
+            }
+        }
+
+        // CONTROLADOR DE AUDIO / TEXT-TO-SPEECH
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            const text = document.getElementById('voice-status');
+            
+            if (voiceEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-indigo-400';
+                text.innerText = 'Voz Activada';
+                if (synth) synth.resume();
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                text.innerText = 'Voz Silenciada';
+                if (synth) synth.cancel();
+                if (speechTimeout) clearTimeout(speechTimeout);
+                Object.values(AUDIO_FX).forEach(audio => audio.pause());
+            }
+        }
+
+        function speakText(text, characterConfig, callback) {
+            if (speechTimeout) clearTimeout(speechTimeout);
+
+            if (!voiceEnabled || !synth) {
+                const msDelay = Math.max(1800, text.length * 50);
+                speechTimeout = setTimeout(callback, msDelay);
+                return;
+            }
+
+            try {
+                synth.cancel();
+                synth.resume();
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-ES';
+                
+                const voices = synth.getVoices();
+                const spanishVoice = voices.find(v => v.lang.startsWith('es'));
+                if (spanishVoice) {
+                    utterance.voice = spanishVoice;
+                }
+
+                if (characterConfig) {
+                    utterance.pitch = characterConfig.voicePitch || 1.0;
+                    utterance.rate = characterConfig.voiceRate || 1.0;
+                }
+
+                const safetyDelay = Math.max(3500, text.length * 85);
+                speechTimeout = setTimeout(() => {
+                    callback();
+                }, safetyDelay);
+
+                utterance.onend = function() {
+                    if (speechTimeout) clearTimeout(speechTimeout);
+                    callback();
+                };
+
+                utterance.onerror = function(e) {
+                    if (speechTimeout) clearTimeout(speechTimeout);
+                    callback();
+                };
+
+                currentUtterance = utterance;
+                synth.speak(utterance);
+
+            } catch (err) {
+                const fallbackDelay = Math.max(2000, text.length * 50);
+                speechTimeout = setTimeout(callback, fallbackDelay);
+            }
+        }
+
+        // MOTOR DE LA HISTORIA
+        function startPodcast() {
+            if (synth) {
+                synth.cancel();
+                synth.resume();
+            }
+
+            document.getElementById('welcome-message').classList.add('hidden');
+            document.getElementById('player-hud').classList.remove('hidden');
+            
+            const trans = document.getElementById('podcast-transcript');
+            trans.innerHTML = '';
+            
+            currentStepIndex = 0;
+            isPlaying = true;
+            updateHudStatus('Reproduciendo...', 'play');
+            executeNextStep();
+        }
+
+        function executeNextStep() {
+            if (!isPlaying || currentStepIndex >= STORY_STEPS.length) {
+                if (currentStepIndex >= STORY_STEPS.length) {
+                    showVictoryModal();
+                }
+                return;
+            }
+
+            const step = STORY_STEPS[currentStepIndex];
+            updateProgressBar();
+
+            if (step.type === 'speech') {
+                highlightCharacterCard(step.char);
+                addTranscriptBubble(step.char, step.text);
+                
+                speakText(step.text, step.char, () => {
+                    unhighlightAllCards();
+                    currentStepIndex++;
+                    setTimeout(executeNextStep, 600);
+                });
+            } 
+            else if (step.type === 'sfx') {
+                addSfxBubble(step.label, step.sound);
+                triggerVisualSfx(step.sound);
+                
+                // REPRODUCCIÓN AUDIO FX
+                if (AUDIO_FX[step.sound] && voiceEnabled) {
+                    AUDIO_FX[step.sound].currentTime = 0;
+                    AUDIO_FX[step.sound].play().catch(e => console.log("Permiso de audio retenido:", e));
+                }
+
+                currentStepIndex++;
+                setTimeout(executeNextStep, 1200);
+            }
+            else if (step.type === 'clue') {
+                const clueEl = document.getElementById(step.elementId);
+                if (clueEl) {
+                    clueEl.classList.remove('opacity-35');
+                    clueEl.classList.add('glow-blue', 'scale-110', 'bg-slate-900', 'border-blue-500');
+                    setTimeout(() => clueEl.classList.remove('scale-110'), 600);
+                }
+                
+                addTranscriptBubble(CHARACTERS.NARRADOR, `🔍 Encontrado: ${step.name}`, true);
+                speakText(step.speechText, CHARACTERS.NARRADOR, () => {
+                    currentStepIndex++;
+                    setTimeout(executeNextStep, 500);
+                });
+            }
+            else if (step.type === 'decision') {
+                pauseStoryForInteraction();
+                presentDecision(step);
+            }
+            else if (step.type === 'memory') {
+                pauseStoryForInteraction();
+                presentMemoryQuestion(step);
+            }
+            else if (step.type === 'final_question') {
+                pauseStoryForInteraction();
+                presentFinalQuestion(step);
+            }
+        }
+
+        // FUNCIONES DE INTERFAZ Y TRANSCRIPCIÓN
+        function addTranscriptBubble(char, text, isSystem = false) {
+            const container = document.getElementById('podcast-transcript');
+            const bubble = document.createElement('div');
+            
+            if (isSystem) {
+                bubble.className = "flex justify-center my-2 transform scale-95 opacity-0 transition-all duration-500 animate-fade-in";
+                bubble.innerHTML = `
+                    <div class="px-4 py-1.5 bg-blue-950/40 border border-blue-500/30 rounded-full text-xs font-bold text-blue-400 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> ${text}
+                    </div>
+                `;
+            } else {
+                bubble.className = `p-4 rounded-2xl border ${char.border} ${char.bg} flex flex-col gap-1 transition-all duration-300 transform scale-95 opacity-0`;
+                bubble.innerHTML = `
+                    <span class="text-xs font-bold uppercase tracking-wider ${char.color}">${char.name}</span>
+                    <p class="text-slate-100 text-sm md:text-base leading-relaxed">${text}</p>
+                `;
+            }
+            
+            container.appendChild(bubble);
+            
+            setTimeout(() => {
+                bubble.classList.remove('scale-95', 'opacity-0');
+                bubble.classList.add('scale-100', 'opacity-100');
+            }, 50);
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addSfxBubble(label, sound) {
+            const container = document.getElementById('podcast-transcript');
+            const bubble = document.createElement('div');
+            bubble.className = "flex justify-center my-3";
+            bubble.innerHTML = `
+                <div class="px-3 py-1 bg-slate-900/60 border border-slate-800 rounded-lg text-xs font-bold text-slate-400 italic flex items-center gap-2 tracking-wider">
+                    <i class="fa-solid fa-volume-high text-xs"></i> ${label}
+                </div>
+            `;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function triggerVisualSfx(sound) {
+            const overlay = document.getElementById('ambient-overlay');
+            if (sound === 'thunder') {
+                overlay.classList.add('thunder-active');
+                setTimeout(() => overlay.classList.remove('thunder-active'), 800);
+            } 
+            else if (sound === 'alarm' || sound === 'alarm-fast') {
+                overlay.classList.add('alarm-active');
+                setTimeout(() => overlay.classList.remove('alarm-active'), 3000);
+            }
+            else if (sound === 'electric') {
+                overlay.className = "pointer-events-none fixed inset-0 z-50 bg-blue-400/20 electric-active";
+                setTimeout(() => overlay.className = "pointer-events-none fixed inset-0 z-50 transition-colors duration-300", 1000);
+            }
+            else if (sound === 'sparks' || sound === 'sparks-big') {
+                overlay.className = "pointer-events-none fixed inset-0 z-50 bg-amber-500/10";
+                setTimeout(() => overlay.className = "pointer-events-none fixed inset-0 z-50 transition-colors duration-300", 400);
+            }
+        }
+
+        function highlightCharacterCard(char) {
+            unhighlightAllCards();
+            if (char.cardId) {
+                const card = document.getElementById(char.cardId);
+                if (card) {
+                    card.classList.add('border-blue-500', 'bg-blue-900/20', 'scale-105', 'shadow-lg');
+                }
+            }
+        }
+
+        function unhighlightAllCards() {
+            const cards = ['card-optimus', 'card-marty', 'card-herbie'];
+            cards.forEach(id => {
+                const card = document.getElementById(id);
+                if (card) {
+                    card.classList.remove('border-blue-500', 'bg-blue-900/20', 'scale-105', 'shadow-lg');
+                }
+            });
+        }
+
+        function presentDecision(step) {
+            const panel = document.getElementById('decision-panel');
+            const title = document.getElementById('decision-title');
+            const prompt = document.getElementById('decision-prompt');
+            const optionsContainer = document.getElementById('decision-options');
+
+            title.innerText = step.title;
+            title.className = "text-amber-400 font-bold tracking-widest text-sm uppercase mb-3 flex items-center gap-2";
+            prompt.innerText = step.prompt;
+            optionsContainer.innerHTML = '';
+
+            step.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-slate-950 hover:bg-amber-950/30 border border-slate-800 hover:border-amber-500/50 rounded-xl text-left text-sm font-semibold text-slate-300 hover:text-white transition-all transform hover:scale-102";
+                btn.innerHTML = opt.text;
+                btn.onclick = () => selectDecisionOption(step, opt);
+                optionsContainer.appendChild(btn);
+            });
+
+            panel.classList.remove('hidden');
+            setTimeout(() => {
+                panel.classList.remove('translate-y-4', 'opacity-0');
+            }, 10);
+        }
+
+        function selectDecisionOption(step, option) {
+            hideDecisionPanel();
+            addTranscriptBubble(CHARACTERS.NARRADOR, `👉 Elección tomada: ${option.text}`, true);
+            addTranscriptBubble(CHARACTERS.NARRADOR, option.nextText);
+            
+            speakText(option.nextText, CHARACTERS.NARRADOR, () => {
+                currentStepIndex++;
+                resumeStory();
+            });
+        }
+
+        function presentMemoryQuestion(step) {
+            const panel = document.getElementById('decision-panel');
+            const title = document.getElementById('decision-title');
+            const prompt = document.getElementById('decision-prompt');
+            const optionsContainer = document.getElementById('decision-options');
+
+            title.innerText = step.title;
+            title.className = "text-red-400 font-bold tracking-widest text-sm uppercase mb-3 flex items-center gap-2";
+            prompt.innerText = step.prompt;
+            optionsContainer.innerHTML = '';
+
+            step.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-slate-950 hover:bg-slate-900 border border-slate-800 hover:border-red-500/40 rounded-xl text-left text-sm font-semibold text-slate-300 hover:text-white transition-all";
+                btn.innerHTML = opt.text;
+                btn.onclick = () => selectMemoryOption(step, index);
+                optionsContainer.appendChild(btn);
+            });
+
+            panel.classList.remove('hidden');
+            setTimeout(() => panel.classList.remove('translate-y-4', 'opacity-0'), 10);
+        }
+
+        function selectMemoryOption(step, selectedIndex) {
+            if (selectedIndex === step.correctIndex) {
+                hideDecisionPanel();
+                addTranscriptBubble(CHARACTERS.NARRADOR, `✔️ Respuesta correcta: ${step.options[selectedIndex].text}`, true);
+                currentStepIndex++;
+                resumeStory();
+            } else {
+                const alertMsg = document.getElementById('alert-message');
+                if (step.id === 'memory_1') {
+                    alertMsg.innerText = "¡Ese no fue el objeto del inicio! Recuerda revisar los compartimentos de tu inventario superior.";
+                } else if (step.id === 'memory_2') {
+                    alertMsg.innerText = "¡Error! No era ese color. Revisa tu inventario y fíjate en el color de la última pista que recogimos.";
+                } else if (step.id === 'memory_3') {
+                    alertMsg.innerText = "Código incorrecto. La puerta de seguridad emite un pitido metálico áspero. Intenta de nuevo con el número correcto de la tarjeta.";
+                } else {
+                    alertMsg.innerText = "No es la respuesta correcta para abrir la caja final. ¡Recuerda cuántos ítems se guardaron en tu barra de herramientas!";
+                }
+                document.getElementById('custom-alert-modal').classList.remove('hidden');
+            }
+        }
+
+        function presentFinalQuestion(step) {
+            const panel = document.getElementById('decision-panel');
+            const title = document.getElementById('decision-title');
+            const prompt = document.getElementById('decision-prompt');
+            const optionsContainer = document.getElementById('decision-options');
+
+            title.innerText = step.title;
+            title.className = "text-emerald-400 font-bold tracking-widest text-sm uppercase mb-3 flex items-center gap-2";
+            prompt.innerText = step.prompt;
+            optionsContainer.innerHTML = '';
+
+            step.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "p-3 bg-slate-950 hover:bg-emerald-950/30 border border-slate-800 hover:border-emerald-500/40 rounded-xl text-left text-sm font-semibold text-slate-300 hover:text-white transition-all";
+                btn.innerHTML = opt.text;
+                btn.onclick = () => selectFinalCharacter(opt.text);
+                optionsContainer.appendChild(btn);
+            });
+
+            panel.classList.remove('hidden');
+            setTimeout(() => panel.classList.remove('translate-y-4', 'opacity-0'), 10);
+        }
+
+        function selectFinalCharacter(characterChosen) {
+            hideDecisionPanel();
+            document.getElementById('clock-status-badge').classList.add('hidden');
+            document.getElementById('clock-found-badge').classList.remove('hidden');
+
+            const textResponse = `¡Excelente elección! Votaste por ${characterChosen}. Todos hicieron un gran trabajo hoy.`;
+            addTranscriptBubble(CHARACTERS.NARRADOR, `🗳️ Tu Voto: ${characterChosen}`, true);
+            addTranscriptBubble(CHARACTERS.NARRADOR, textResponse);
+
+            speakText(textResponse, CHARACTERS.NARRADOR, () => {
+                currentStepIndex++;
+                resumeStory();
+            });
+        }
+
+        function closeAlert() {
+            document.getElementById('custom-alert-modal').classList.add('hidden');
+        }
+
+        function hideDecisionPanel() {
+            const panel = document.getElementById('decision-panel');
+            panel.classList.add('translate-y-4', 'opacity-0');
+            setTimeout(() => panel.classList.add('hidden'), 500);
+        }
+
+        function togglePlayPause() {
+            if (isPlaying) {
+                isPlaying = false;
+                if (synth) synth.pause();
+                if (speechTimeout) clearTimeout(speechTimeout);
+                
+                // Pausar ruidos activos
+                Object.values(AUDIO_FX).forEach(audio => audio.pause());
+                updateHudStatus('Pausado', 'pause');
+            } else {
+                isPlaying = true;
+                if (synth && synth.paused) {
+                    synth.resume();
+                }
+                updateHudStatus('Reproduciendo...', 'play');
+                executeNextStep();
+            }
+        }
+
+        function pauseStoryForInteraction() {
+            isPlaying = false;
+            updateHudStatus('Esperando Acción', 'help');
+        }
+
+        function resumeStory() {
+            isPlaying = true;
+            updateHudStatus('Reproduciendo...', 'play');
+            executeNextStep();
+        }
+
+        function restartStory() {
+            if (synth) synth.cancel();
+            if (speechTimeout) clearTimeout(speechTimeout);
+            
+            // Apagar ruidos residuales
+            Object.values(AUDIO_FX).forEach(audio => {
+                audio.pause();
+                audio.currentTime = 0;
+            });
+
+            hideDecisionPanel();
+            document.getElementById('clock-status-badge').classList.remove('hidden');
+            document.getElementById('clock-found-badge').classList.add('hidden');
+            
+            const clues = ['inv-clue-star', 'inv-clue-card', 'inv-clue-symbol'];
+            clues.forEach(id => {
+                const cl = document.getElementById(id);
+                cl.className = "w-7 h-7 rounded border border-slate-700 bg-slate-950 flex items-center justify-center opacity-35 transition-all duration-500";
+            });
+
+            startPodcast();
+        }
+
+        function updateHudStatus(text, type) {
+            const textEl = document.getElementById('status-text');
+            const iconEl = document.getElementById('play-pause-icon');
+            textEl.innerText = text;
+            if (type === 'play') {
+                iconEl.className = 'fa-solid fa-pause';
+            } else if (type === 'pause') {
+                iconEl.className = 'fa-solid fa-play';
+            }
+        }
+
+        function updateProgressBar() {
+            const percentage = Math.round((currentStepIndex / STORY_STEPS.length) * 100);
+            document.getElementById('story-progress').innerText = `${percentage}%`;
+        }
+
+        function showVictoryModal() {
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
